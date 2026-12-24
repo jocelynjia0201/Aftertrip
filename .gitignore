@@ -1,0 +1,11 @@
+# Keep imports, travel plans, drafts and renders on this Mac.
+/*
+!/.gitignore
+!/README.md
+!/启动.command
+!/app/
+/app/*
+!/app/*.py
+!/app/desk.js
+!/app/desk.css
+!/app/index.html

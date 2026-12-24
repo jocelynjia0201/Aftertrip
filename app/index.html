@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aftertrip · 旅行创意预演</title><link rel="stylesheet" href="/desk.css"><script defer src="/desk.js"></script></head>
+<body>
+<header><div class="bar"><b class="brand"><i>◒</i> Aftertrip</b>
+<nav><button data-tab="make" class="active">预演工作台</button></nav>
+<span id="mode">读取中</span></div></header>
+<main>
+<section id="make">
+<div class="intro">
+<h2>旅行创意预演</h2>
+</div>
+<div class="workspace">
+<div class="panel inputs">
+<h3>已有素材</h3>
+<label class="drop" id="drop">
+<span>＋　选择图片或视频</span>
+<small>也可以拖到这里 · 最多 6 份</small>
+<input id="files" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.mov,.mp4,.m4v">
+</label>
+<div id="assets"></div>
+<p class="hint" id="assetHint">原片只读，留在本机。默认选整片，也可以只选一段。确认前可关闭原声。</p>
+<label for="trip" class="field">接下来的行程规划</label>
+<div id="itinerary">
+<textarea id="trip" rows="3" placeholder="写下行程或粘贴截图。也可以补充想拍什么、哪些事不方便做。" maxlength="12000"></textarea>
+<div id="attachments"></div>
+<div class="attach"><button id="importTrip">＋ 导入 PDF 或图片</button><small>也可拖入</small></div>
+<input id="tripFile" type="file" hidden multiple accept=".pdf,.png,.jpeg,.jpg,.webp">
+</div>
+<dialog id="zoom"><button id="closeZoom">关闭</button><img id="fullPage" alt="行程附件"></dialog>
+<button id="plan" class="primary" disabled>生成脚本</button>
+<p id="planState" class="hint"></p>
+</div>
+<div class="panel output">
+<p id="directorProgress" class="hint" aria-live="polite" hidden></p>
+<div id="scriptIntro">
+<h3>先看创意</h3>
+<p class="hint">Astra 会结合素材和行程，最多推荐 3 个短脚本。</p>
+<ol>
+<li><strong>看脚本</strong><span>了解成片效果和是否需要补拍。</span></li>
+<li><strong>挑一个做预演</strong><span>选定并确认后，才会生成素材和视频。</span></li>
+<li><strong>看完再决定</strong><span>可以采用、改选，或先不做。</span></li>
+</ol>
+</div>
+<div id="scriptPanel" hidden>
+<h3 id="scriptTitle" aria-live="polite"></h3>
+<p class="hint" id="scriptHint"></p>
+<div id="scriptOptions" role="radiogroup" aria-labelledby="scriptTitle"></div>
+<div class="scriptActions">
+<button id="reroll">再想想</button><button id="skipScript">先不做</button>
+<button class="primary" id="renderScript" disabled>生成视频预演</button>
+</div>
+</div>
+<div id="moviePanel" hidden>
+<div class="head"><h3>视频预演</h3><a id="download" hidden download="Aftertrip-预演.mp4">保存视频 ↓</a></div>
+<div class="viewer">
+<video id="player" playsinline controls hidden></video>
+</div>
+<div id="decisionPanel" hidden>
+<div class="scriptActions">
+<button class="primary" id="adopt">采用这版</button><button id="decline">暂不采用</button>
+<button id="reselect">重选脚本</button>
+</div>
+<p id="decisionText" class="hint" aria-live="polite"></p>
+</div>
+<p id="description" class="hint">尚未生成预演</p>
+<details id="reviewDetails" hidden><summary>Astra 的检查记录</summary><p id="reviewLog"></p></details>
+<div id="concept" hidden><strong id="conceptTitle"></strong><p id="ideaText"></p></div>
+<div id="revise" hidden><button id="yes">可以补拍</button> <button id="no">不方便补拍</button> <button id="replace">加入补拍素材</button><input id="reshoot" type="file" hidden accept=".mov,.mp4,.m4v,.jpg,.jpeg,.png,.webp"></div>
+<p id="reply"></p>
+</div>
+<details id="pastDrafts"><summary>最近的脚本</summary><div id="drafts"></div></details>
+<details id="past"><summary>最近的预演</summary><div id="versions"></div></details>
+</div>
+</div>
+<dialog id="review"><h3 id="reviewTitle"></h3><p id="sendCount" aria-live="polite" hidden></p><div id="proof"></div><p id="terms"></p><button id="cancel">取消</button> <button id="ok" class="primary">确认发送</button></dialog>
+</section>
+</main>
+<div id="notice" role="status" hidden></div>
+</body></html>
