@@ -136,9 +136,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(desk.status())
         if path=="/progress":
             return self.reply(desk.progress.status())
-        if path in ("/","/desk.js","/desk.css"):
+        if path in ("/","/desk.js","/desk.css","/favicon.svg"):
             return self.file(HERE/(path[1:] or "index.html"),
-                             {"/":"text/html","/desk.js":"text/javascript","/desk.css":"text/css"}[path]+"; charset=utf-8")
+                             {"/":"text/html; charset=utf-8","/desk.js":"text/javascript; charset=utf-8",
+                              "/desk.css":"text/css; charset=utf-8","/favicon.svg":"image/svg+xml"}[path])
         match = re.fullmatch(f"/draft-cover/({ID})/([0-2])",path)
         if match:
             code,idx = match.groups()

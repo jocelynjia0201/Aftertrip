@@ -45,8 +45,47 @@ header{
 .brand{
   display:inline-flex;align-items:center;gap:9px;
   font-size:19px;font-weight:700;letter-spacing:-.04em;color:var(--ink);
+  cursor:default;
 }
-.brand .mark{width:21px;height:21px;display:block}
+.brand .mark{width:26px;height:26px;display:block;overflow:visible}
+.brand .mark polygon{
+  transform-box:fill-box;transform-origin:center;
+  animation:logoAssemble .72s var(--ease-snap) both;
+}
+.brand .mark .af-b{animation-delay:.06s}
+.brand .mark .af-r{animation-delay:.10s}
+.brand .mark .af-c{animation-delay:.16s}
+.brand .mark .af-f{animation-delay:.20s}
+.brand .mark .af-seam{
+  stroke-dasharray:150;stroke-dashoffset:150;
+  animation:logoSeamIn .85s var(--ease) .22s forwards;
+  filter:drop-shadow(0 0 3px rgba(10,132,255,.45));
+}
+.brand:hover .mark .af-seam{
+  animation:logoSeamGlint .9s var(--ease) both;
+}
+body.scanning .brand .mark .af-seam{
+  animation:logoSeamPulse 1.8s var(--ease) infinite;
+}
+@keyframes logoAssemble{
+  from{opacity:0;transform:translateY(4px) scale(.92)}
+  to{opacity:1;transform:none}
+}
+@keyframes logoSeamIn{
+  from{stroke-dashoffset:150;opacity:0}
+  20%{opacity:1}
+  to{stroke-dashoffset:0;opacity:1}
+}
+@keyframes logoSeamGlint{
+  0%{stroke-dashoffset:150;opacity:.4}
+  50%{stroke-dashoffset:0;opacity:1}
+  100%{stroke-dashoffset:0;opacity:1}
+}
+@keyframes logoSeamPulse{
+  0%{stroke-dashoffset:150;opacity:.35}
+  50%{stroke-dashoffset:0;opacity:1}
+  100%{stroke-dashoffset:-150;opacity:.35}
+}
 .stepper{display:flex;align-items:center;gap:4px}
 .stepper button{
   display:inline-flex;align-items:center;gap:6px;

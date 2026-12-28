@@ -1,10 +1,25 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aftertrip · 旅行创意预演</title><link rel="stylesheet" href="/desk.css"><script defer src="/desk.js"></script></head>
+<title>Aftertrip · 旅行创意预演</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/desk.css"><script defer src="/desk.js"></script></head>
 <body data-stage="input">
 <header>
   <div class="bar">
-    <b class="brand"><svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="5"/><path d="M32 6A26 26 0 0 1 58 32A26 26 0 0 1 32 58Z" fill="currentColor"/></svg>Aftertrip</b>
+    <b class="brand"><svg class="mark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="atL" x1="14" y1="16" x2="68" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#111114"/><stop offset="100%" stop-color="#232732"/></linearGradient>
+        <linearGradient id="atB" x1="34" y1="16" x2="68" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#535B6E"/><stop offset="100%" stop-color="#2D323E"/></linearGradient>
+        <linearGradient id="atR" x1="68" y1="16" x2="90" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#181A20"/><stop offset="100%" stop-color="#363C4B"/></linearGradient>
+        <linearGradient id="atC" x1="34" y1="102" x2="90" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#252A36"/><stop offset="100%" stop-color="#111114"/></linearGradient>
+        <linearGradient id="atF" x1="73" y1="64" x2="106" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3D4454"/><stop offset="100%" stop-color="#111114"/></linearGradient>
+        <linearGradient id="atS" x1="34" y1="102" x2="90" y2="43" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0A84FF"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
+      </defs>
+      <polygon class="af-l" points="50,16 68,16 34,102 14,102" fill="url(#atL)"/>
+      <polygon class="af-b" points="68,16 55,43 55,73 34,102" fill="url(#atB)"/>
+      <polygon class="af-r" points="68,16 70,16 90.1,64 77,58 55,43" fill="url(#atR)"/>
+      <polygon class="af-c" points="34,102 55,73 77,58 90.1,64" fill="url(#atC)"/>
+      <polygon class="af-f" points="90.1,64 106,102 84,102 73,75.6" fill="url(#atF)"/>
+      <path class="af-seam" d="M55 43 L55 73 L34 102 L90.1 64" stroke="url(#atS)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>Aftertrip</b>
     <nav class="stepper" aria-label="创作步骤">
       <button data-tab="make" data-step="1" class="active"><i>1</i><span>放进素材</span></button>
       <button type="button" data-step="2"><i>2</i><span>写下行程</span></button>

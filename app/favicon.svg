@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="28" fill="#0B0C10"/>
+  <defs>
+    <linearGradient id="leftLight" x1="14" y1="16" x2="68" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D8DEE9"/>
+    </linearGradient>
+    <linearGradient id="bevelDark" x1="34" y1="16" x2="68" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8A94A6"/>
+      <stop offset="100%" stop-color="#4B5568"/>
+    </linearGradient>
+    <linearGradient id="rightWing" x1="68" y1="16" x2="90" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EEF2F8"/>
+      <stop offset="100%" stop-color="#B9C4D6"/>
+    </linearGradient>
+    <linearGradient id="crossBar" x1="34" y1="102" x2="90" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F2"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="rightFoot" x1="73" y1="64" x2="106" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9CA6B8"/>
+      <stop offset="100%" stop-color="#F1F5FA"/>
+    </linearGradient>
+    <linearGradient id="seam" x1="34" y1="102" x2="90" y2="43" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A84FF"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 1)">
+    <polygon points="50,16 68,16 34,102 14,102" fill="url(#leftLight)"/>
+    <polygon points="68,16 55,43 55,73 34,102" fill="url(#bevelDark)"/>
+    <polygon points="68,16 70,16 90.1,64 77,58 55,43" fill="url(#rightWing)"/>
+    <polygon points="34,102 55,73 77,58 90.1,64" fill="url(#crossBar)"/>
+    <polygon points="90.1,64 106,102 84,102 73,75.6" fill="url(#rightFoot)"/>
+    <path d="M55 43 L55 73 L34 102 L90.1 64" stroke="url(#seam)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
