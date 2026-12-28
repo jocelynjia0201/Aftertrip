@@ -96,6 +96,32 @@ def asset(folder, code):
     return base/"data", json.loads((base/"info.json").read_text())
 
 
+def strip_frame(folder, code, idx):
+    check(idx in (0, 1, 2, 3), "找不到画面。")
+    path, meta = asset(folder, code)
+    check(path.is_file() and not path.is_symlink(), "素材不可用。")
+    cache = folder/code/f"strip_{idx}.jpg"
+    if cache.is_file():
+        return cache
+    tmp = folder/code/f"strip_{idx}.{uid()[:8]}.jpg"
+    try:
+        if meta["kind"] == "image":
+            with Image.open(path) as image:
+                im = ImageOps.exif_transpose(image).convert("RGB")
+                im.thumbnail((480, 480))
+                im.save(tmp, "JPEG", quality=82)
+        else:
+            dur = max(0.6, float(meta.get("duration") or 0.6))
+            ratios = (0.12, 0.37, 0.63, 0.86)
+            at = max(0.0, min(dur - 0.1, dur * ratios[idx]))
+            run(*source(path, round(at, 3)), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "5", "-an", tmp)
+        tmp.replace(cache)
+    finally:
+        if tmp.exists():
+            tmp.unlink(missing_ok=True)
+    return cache
+
+
 def segment(folder, spec):
     path, meta = asset(folder, spec.get("source"))
     check(meta["kind"]=="video")

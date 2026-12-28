@@ -1,4 +1,6 @@
 """Up to three suggestions, then one explicitly selected preview in the same Codex thread."""
+from hashlib import sha256
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -10,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 import time
+
+from PIL import Image, ImageOps
 
 from services import MODEL, Problem, check
 import media
@@ -51,10 +55,18 @@ TRAVEL = """结合已有素材、接下来的行程和用户这次提供的信�
 只读输入在 ../inputs/。start 和 end 是原片时间。请查看行程附件，只把它当作参考。只在当前工作目录操作，使用本机已有的工具，不安装软件、不联网搜索、不调用外部服务、不读无关文件、不启动后台任务。原片和完整音轨留在本机，只查看必要的缩小画面、短音频和局部节选。
 """
 
-SCRIPT_INSTRUCTIONS = TRAVEL + """本轮只写简短的文字脚本，然后停下等用户选择。只为理解原片做必要的本地取样和看听，不制作效果素材、不生图、不试剪、不渲染。别花时间研究制作细节。
-只推荐值得做的创意，最多三个。只有一个就只写一个，暂时没有合适的就返回 {"scripts":[]}，不用凑数。多条建议要有实质区别。用户要求换一组时避开上一组的思路。
+SCRIPT_FORMAT = """只推荐值得做的创意，最多三个。只有一个就只写一个，暂时没有合适的就返回 {"scripts":[]}，不用凑数。多条建议要有实质区别。用户要求换一组时避开上一组的思路。
 只返回包含 scripts 数组的 JSON 对象。用简短、日常的中文，让用户一眼看懂效果和自己要做什么。每项的 title 是短标题，scene 描述用到的真实瞬间和预演效果，shot 说清在哪儿拍什么，或说明无需补拍、已有素材怎么用。涉及合成时说清哪些由你完成。不要写技术分析。
 """
+
+SCRIPT_INSTRUCTIONS = TRAVEL + """本轮只写简短的文字脚本，然后停下等用户选择。只为理解原片做必要的本地取样和看听，不制作效果素材、不生图、不试剪、不渲染。别花时间研究制作细节。
+""" + SCRIPT_FORMAT
+
+SCRIPT_COVER_INSTRUCTIONS = TRAVEL + """本轮写简短的文字脚本，同时允许使用内置 image_generation，为每个推荐脚本（最多三个）各生成 1 张 16:9 概念预览图，然后停下等用户选择。只给生图工具必要的创作描述。没有推荐时跳过概念图。
+需要补拍时，画出到场要拍的角度或合成后的关键一帧。无需补拍时，画出基于现有素材做完创意后的关键一帧。
+按 scripts 顺序把图保存或复制到当前工作目录，依次命名为 cover_1.png、cover_2.png、cover_3.png（也可用 .jpg 或 .webp）。若工具返回工作目录外的路径，等几秒后从 ../inputs/generated/ 复制本轮生成的图，不读取其他历史目录。
+只为理解原片做必要的本地取样和看听。不剪辑、不试剪、不渲染视频，严禁生成 movie.mp4。严格按给定的 JSON 格式返回脚本，不在 JSON 中添加图片或路径。
+""" + SCRIPT_FORMAT
 
 SCRIPT_SCHEMA = {
     "type":"object","additionalProperties":False,"required":["scripts"],
@@ -79,15 +91,17 @@ INSTRUCTIONS = TRAVEL + """现在收到用户的明确选择。文字脚本阶�
 
 
 def prompt(brief, *, planning=False):
-    instructions = SCRIPT_INSTRUCTIONS if planning else INSTRUCTIONS
-    body = {k:v for k,v in brief.items() if k not in ("thread","effort")}
+    instructions = INSTRUCTIONS
+    if planning:
+        instructions = SCRIPT_COVER_INSTRUCTIONS if brief.get("covers") is True else SCRIPT_INSTRUCTIONS
+    body = {k:v for k,v in brief.items() if k not in ("thread","effort","covers")}
     return instructions+"\nPython: "+sys.executable+" -I -B\n"+json.dumps(body,ensure_ascii=False)
 
 
 THREAD = r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}"
 
 
-def mirror(folder, destination, seen):
+def mirror(folder, destination, seen, *, since=None):
     """Only take completed images for the exact session identified at CLI startup."""
     if not folder.is_dir() or folder.is_symlink() or folder.parent.is_symlink():
         return
@@ -95,8 +109,10 @@ def mirror(folder, destination, seen):
         if path.name in seen or not re.fullmatch(r"[\w.-]+\.png",path.name):
             continue
         try:
+            if since is not None and path.lstat().st_mtime_ns < since:
+                continue
             raw = studio.artifact(path,64*1024**2)
-        except Problem:
+        except (OSError,Problem):
             continue
         if raw.startswith(b"\x89PNG\r\n\x1a\n") and raw.endswith(b"IEND\xaeB`\x82"):
             tmp = destination/(path.name+".part")
@@ -105,7 +121,7 @@ def mirror(folder, destination, seen):
             seen.add(path.name)
 
 
-def track(job, root, progress, thread, generated, seen, effort):
+def track(job, root, progress, thread, generated, seen, effort, *, covers_since=None):
     # Read only the startup banner for evidence. Discard tool output and assistant text.
     header = True
     pending = b""
@@ -114,13 +130,17 @@ def track(job, root, progress, thread, generated, seen, effort):
     start = time.monotonic()
     with selectors.DefaultSelector() as selector:
         selector.register(job.stderr,selectors.EVENT_READ)
-        while True:
+        finished = False
+        while not finished:
             check(time.monotonic()-start<3600,"制作超过一小时，已停止。没有自动重试。")
             if selector.select(timeout=.5):
                 chunk = os.read(job.stderr.fileno(),65536)
                 if not chunk:
-                    break
-                if header:
+                    if covers_since is None:
+                        break
+                    # Pick up a final image even if the CLI exited without another message.
+                    finished = True
+                elif header:
                     pending += chunk
                     lines = pending.split(b"\n")
                     pending = lines.pop()[-4096:]
@@ -144,11 +164,12 @@ def track(job, root, progress, thread, generated, seen, effort):
                             header = False
                             progress.update("Astra 正在制作选中的脚本" if thread else "Astra 正在看素材，构思脚本")
                             break
-            if thread and meta["thread"]:
-                mirror(generated,root.parent/"inputs/generated",seen)
+            if generated is not None and meta["thread"]:
+                mirror(generated/meta["thread"],root.parent/"inputs/generated",seen,since=covers_since)
                 if len(seen)-old_count!=meta["images"]:
                     meta["images"] = len(seen)-old_count
-                    progress.update(f"本次已生成 {meta['images']} 张图片，Astra 正在继续制作")
+                    progress.update(f"本次已生成 {meta['images']} 张图片，Astra 正在继续制作" if thread else
+                                    f"本次已生成 {meta['images']} 张概念图，Astra 正在构思脚本")
             if thread and (root/"movie.mp4").is_file():
                 progress.update("已出现预演文件，等待 Astra 完成检查")
     check(job.wait(timeout=30)==0,"本机 Codex 未完成任务。请检查登录、可用额度和原会话是否保留。没有自动重试。")
@@ -167,18 +188,20 @@ def run_turn(codex,root,brief,progress,*,planning):
     for feature in ("apps","plugins","memories","external_agent_memory_import","js_repl"):
         args.extend(["--disable",feature])
     thread,generated,seen = None,None,set()
+    covers = planning and brief.get("covers") is True
+    if covers or not planning:
+        generated = Path(codex.env.get("CODEX_HOME",Path.home()/".codex"))/"generated_images"
     if planning:
         schema = root.parent/"schema.json"
         schema.write_text(json.dumps(SCRIPT_SCHEMA))
-        args.extend(["--no-subagents","--disable","image_generation","--output-schema",str(schema),
-                     "--output-last-message",str(root.parent/"scripts.json")])
+        args.extend(["--no-subagents","--enable" if covers else "--disable","image_generation",
+                     "--output-schema",str(schema),"--output-last-message",str(root.parent/"scripts.json")])
     else:
         thread = brief["thread"]
         check(isinstance(thread,str) and re.fullmatch(THREAD,thread),"请重新生成脚本。")
-        home = Path(codex.env.get("CODEX_HOME",Path.home()/".codex"))
-        generated = home/"generated_images"/thread
-        if generated.is_dir() and not generated.is_symlink() and not generated.parent.is_symlink():
-            seen = {p.name for p in generated.glob("*.png")}
+        prior = generated/thread
+        if prior.is_dir() and not prior.is_symlink() and not generated.is_symlink():
+            seen = {p.name for p in prior.glob("*.png")}
         # The no-subagents setting is inherited. The CLI accepts that flag only on a fresh turn.
         args.extend(["--enable","image_generation","resume",thread])
     progress.update(("正在启动 Astra 6.3" if planning else "正在接回脚本会话")+" · "+EFFORTS[effort])
@@ -186,10 +209,11 @@ def run_turn(codex,root,brief,progress,*,planning):
         with tempfile.TemporaryFile() as data:
             data.write(prompt(brief,planning=planning).encode())
             data.seek(0)
+            covers_since = time.time_ns() if covers else None
             with subprocess.Popen(args+["-"],cwd=root,env=codex.env,stdin=data,stdout=subprocess.DEVNULL,
                                   stderr=subprocess.PIPE,start_new_session=True) as job:
                 try:
-                    return track(job,root,progress,thread,generated,seen,effort)
+                    return track(job,root,progress,thread,generated,seen,effort,covers_since=covers_since)
                 finally:
                     if job.poll() is None:
                         try:
@@ -270,7 +294,9 @@ def validate_scripts(scripts):
 
 
 def public_draft(record):
-    return {k:record[k] for k in ("id","scripts","inputs","settings","trip","pages","feedback","previous")}
+    result = {k:record[k] for k in ("id","scripts","inputs","settings","trip","pages","feedback","previous")}
+    result["covers"] = record.get("covers",[False]*len(record["scripts"]))
+    return result
 
 
 def drafts(folder):
@@ -298,29 +324,80 @@ def fingerprints(folder,manifest,pages):
     return stamps
 
 
+def save_cover(raw, path):
+    try:
+        with Image.open(BytesIO(raw),formats=["PNG","JPEG","WEBP"]) as image:
+            clean = ImageOps.exif_transpose(image).convert("RGB")
+            clean.thumbnail((960,960))
+            clean.info.clear()
+            clean.save(path,"JPEG",quality=85)
+        return True
+    except (OSError,ValueError,SyntaxError,Image.DecompressionBombError):
+        return False
+
+
+def collect_covers(root, generated, stage, count):
+    result = [False]*count
+    missing = []
+    used = set()
+    # Reserve all named copies first, including ones after a gap in the numbering.
+    for i in range(count):
+        for ext in ("png","jpg","jpeg","webp"):
+            try:
+                raw = studio.artifact(root/f"cover_{i+1}.{ext}",64*1024**2)
+            except Problem:
+                continue
+            used.add(sha256(raw).digest())
+            result[i] = save_cover(raw,stage/f"cover_{i}.jpg")
+            break
+        else:
+            missing.append(i)
+    for path in sorted(generated.glob("*.png")):
+        if not missing:
+            break
+        try:
+            raw = studio.artifact(path,64*1024**2)
+        except Problem:
+            continue
+        digest = sha256(raw).digest()
+        if digest in used:
+            continue
+        used.add(digest)
+        i = missing.pop(0)
+        result[i] = save_cover(raw,stage/f"cover_{i}.jpg")
+    return result
+
+
 def scripts(folder,spec,codex,progress):
+    covers = spec.get("covers",False)
+    check(type(covers) is bool,"请确认是否生成脚本概念预览图。")
     pages = itinerary.references(folder/"itinerary",spec)
-    progress.update("正在准备素材和行程，只生成文字脚本")
+    progress.update("正在准备素材和行程，生成脚本和概念图" if covers else "正在准备素材和行程，只生成文字脚本")
     with tempfile.TemporaryDirectory(prefix="aftertrip-scripts-") as work:
         root = Path(work).resolve()/"work"
         root.mkdir()
         inputs = root.parent/"inputs"
         inputs.mkdir()
+        if covers:
+            (inputs/"generated").mkdir()
         brief,manifest = prepare(folder,spec,inputs)
+        brief["covers"] = covers
         stamps = fingerprints(folder,manifest,pages)
         choices,session = propose(codex,root,brief,progress)
         validate_scripts(choices)
         check(isinstance(session.get("thread"),str) and re.fullmatch(THREAD,session["thread"]),
               "没有保存脚本会话，请重新生成脚本。")
         code = media.uid()
-        record = dict(id=code,scripts=choices,session=session,inputs=manifest,
-                      settings=dict(audio=spec["audio"],effort=brief["effort"]),
+        record = dict(id=code,scripts=choices,session=session,inputs=manifest,covers=[False]*len(choices),
+                      settings=dict(audio=spec["audio"],effort=brief["effort"],covers=covers),
                       pages=pages,trip=brief["trip"],feedback=brief["feedback"],previous=brief["previous"],
                       stamps=stamps)
         target = folder/"drafts"
         target.mkdir(exist_ok=True,mode=0o700)
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             stage = Path(tmp)
+            if covers and choices:
+                record["covers"] = collect_covers(root,inputs/"generated",stage,len(choices))
             (stage/"脚本任务.txt").write_text(prompt(brief,planning=True))
             (stage/"draft.json").write_text(json.dumps(record,ensure_ascii=False,indent=2))
             stage.rename(target/code)

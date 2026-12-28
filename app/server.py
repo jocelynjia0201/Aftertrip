@@ -139,6 +139,10 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/","/desk.js","/desk.css"):
             return self.file(HERE/(path[1:] or "index.html"),
                              {"/":"text/html","/desk.js":"text/javascript","/desk.css":"text/css"}[path]+"; charset=utf-8")
+        match = re.fullmatch(f"/draft-cover/({ID})/([0-2])",path)
+        if match:
+            code,idx = match.groups()
+            return self.file(desk.folder/"drafts"/code/f"cover_{idx}.jpg","image/jpeg")
         match = re.fullmatch(f"/(page|movie)/({ID})",path)
         if match:
             part,code = match.groups()
@@ -146,6 +150,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.file(desk.pages/(code+".jpg"),"image/jpeg")
             if part=="movie":
                 return self.file(desk.folder/code/"movie.mp4","video/mp4")
+        fmatch = re.fullmatch(f"/frame/({ID})/([0-3])",path)
+        if fmatch:
+            code,idx = fmatch.groups()
+            return self.file(media.strip_frame(desk.folder,code,int(idx)),"image/jpeg")
+        amatch = re.fullmatch(f"/asset/({ID})",path)
+        if amatch:
+            p,meta = media.asset(desk.folder,amatch.group(1))
+            return self.file(p,"image/png" if meta["kind"]=="image" else "video/mp4")
         self.reply(dict(error="找不到文件。"),404)
 
     def dispatch(self):
