@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aftertrip · 镜头未拍，剪辑先行。</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<meta name="description" content="把下一站的画面提前剪进旅途。先看预演效果，到现场照着拍几秒就行。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jocelynjia0201.github.io/Aftertrip/zh.html">
+<meta property="og:title" content="Aftertrip · 镜头未拍，剪辑先行。">
+<meta property="og:description" content="把下一站的画面提前剪进旅途。先看预演效果，到现场照着拍几秒就行。">
+<meta property="og:image" content="https://jocelynjia0201.github.io/Aftertrip/media/poster_mosaic.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aftertrip · 镜头未拍，剪辑先行。">
+<meta name="twitter:description" content="把下一站的画面提前剪进旅途。先看预演效果，到现场照着拍几秒就行。">
+<meta name="twitter:image" content="https://jocelynjia0201.github.io/Aftertrip/media/poster_mosaic.jpg">
+<style>
+  :root {
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #000;
+    font-family: var(--font);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .stage {
+    position: relative;
+    width: min(100vw, 177.7778vh);
+    height: min(100vh, 56.25vw);
+    overflow: hidden;
+    background: #050507;
+    container-type: size;
+    user-select: none;
+    box-shadow: 0 30px 120px rgba(0, 0, 0, 0.78);
+    transition: background-color 0.55s var(--ease);
+  }
+  .stage.light { background: #f6f6f8; }
+  .stage.white { background: #ffffff; }
+
+  /* ───── ACT 1: Kinetic Beat Montage (0.00 - 3.75s) ───── */
+  #act1 {
+    position: absolute; inset: 0; z-index: 20;
+    pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .k-slide {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+  .k-slide.on { opacity: 1; }
+  .k-black { background: #050507; color: #fff; }
+  .k-white { background: #fafafa; color: #0b0b0e; }
+  .k-word {
+    font-size: 9.8cqh;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    transform: scale(1.10);
+    transition: transform 0.34s var(--ease-snap);
+    white-space: nowrap;
+  }
+  .k-slide.on .k-word { transform: scale(1); }
+  .k-word.brand {
+    font-size: 10.5cqh; letter-spacing: -0.05em;
+    display: inline-flex; align-items: center; gap: 3.2cqh;
+  }
+  .k-logo {
+    width: 11.4cqh; height: 11.4cqh; overflow: visible;
+    filter: drop-shadow(0 0 2.4cqh rgba(56, 189, 248, 0.32));
+  }
+  .k-logo .af { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .k-slide.on .k-logo .af-l { animation: kFoldL 0.42s var(--ease-snap) 0.00s forwards; }
+  .k-slide.on .k-logo .af-b { animation: kFoldB 0.40s var(--ease-snap) 0.04s forwards; }
+  .k-slide.on .k-logo .af-r { animation: kFoldR 0.42s var(--ease-snap) 0.03s forwards; }
+  .k-slide.on .k-logo .af-c { animation: kFoldC 0.42s var(--ease-snap) 0.07s forwards; }
+  .k-slide.on .k-logo .af-f { animation: kFoldF 0.40s var(--ease-snap) 0.10s forwards; }
+  .k-logo .af-seam, .k-logo .af-seam-glow {
+    opacity: 0; stroke-dasharray: 160; stroke-dashoffset: 160;
+  }
+  .k-logo .af-seam-glow { filter: blur(3.5px); }
+  .k-slide.on .k-logo .af-seam,
+  .k-slide.on .k-logo .af-seam-glow { animation: seamTrace 0.48s var(--ease) 0.10s forwards; }
+  @keyframes kFoldL { from { opacity: 0; transform: translate(-18px, 14px) scale(0.9); } to { opacity: 1; transform: none; } }
+  @keyframes kFoldB { from { opacity: 0; transform: translate(-6px, -10px); } to { opacity: 1; transform: none; } }
+  @keyframes kFoldR { from { opacity: 0; transform: translate(16px, -14px) scale(0.9); } to { opacity: 1; transform: none; } }
+  @keyframes kFoldC { from { opacity: 0; transform: translate(-14px, 12px); } to { opacity: 1; transform: none; } }
+  @keyframes kFoldF { from { opacity: 0; transform: translate(14px, 16px) scale(0.9); } to { opacity: 1; transform: none; } }
+  @keyframes seamTrace {
+    0% { stroke-dashoffset: 160; opacity: 0; }
+    18% { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 1; }
+  }
+  @keyframes seamSweep {
+    0% { stroke-dashoffset: 160; opacity: 0; }
+    20% { opacity: 0.95; }
+    55% { stroke-dashoffset: -40; opacity: 0; }
+    100% { stroke-dashoffset: -40; opacity: 0; }
+  }
+  .k-flash video, .k-flash img {
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scale(1.06);
+    transition: transform 0.5s linear;
+    display: block;
+  }
+  .k-flash.on video, .k-flash.on img { transform: scale(1.0); }
+  .k-flash .flash-tag {
+    position: absolute; bottom: 5cqh; left: 50%; transform: translateX(-50%);
+    font-family: var(--mono); font-size: 1.5cqh; letter-spacing: 0.24em;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 0.2cqh 1.2cqh rgba(0, 0, 0, 0.65);
+  }
+
+  /* ───── ACT 2: Continuous One-Shot UI Space (3.75 - 11.25s) ───── */
+  #act2 {
+    position: absolute; inset: 0; z-index: 10;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #act2.on { opacity: 1; }
+
+  /* Plain functional step label above one-shot UI */
+  .step-label {
+    position: absolute; top: 6.2cqh; left: 50%; transform: translateX(-50%);
+    display: inline-flex; align-items: center; gap: 1.0cqh;
+    font-size: 2.6cqh; font-weight: 600; color: #111114;
+    letter-spacing: -0.02em;
+    opacity: 0; transition: opacity 0.35s var(--ease), transform 0.45s var(--ease-snap);
+    z-index: 12; white-space: nowrap;
+  }
+  .step-label.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .step-label b {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 3.1cqh; height: 3.1cqh; border-radius: 50%;
+    background: #111114; color: #fff; font-size: 1.65cqh; font-weight: 600;
+    font-family: var(--mono);
+  }
+
+  /* Subtle ambient glow echoing Gemini / mosaic tones */
+  .ui-aura {
+    position: absolute;
+    width: 72cqw; height: 52cqh; border-radius: 50%;
+    background: radial-gradient(circle, rgba(32, 138, 214, 0.14), rgba(226, 95, 77, 0.09) 46%, transparent 72%);
+    filter: blur(4cqw);
+    opacity: 0; transition: opacity 0.8s var(--ease), transform 1.2s var(--ease);
+    transform: scale(0.8);
+  }
+  .ui-aura.on { opacity: 1; transform: scale(1.1); }
+
+  /* Timeline Filmstrip Card (replaces duplicate full video playback!) */
+  .morph-card {
+    position: absolute;
+    width: 78cqw; height: 40cqh;
+    border-radius: 2.6cqh;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 0.14cqh solid rgba(0, 0, 0, 0.07);
+    box-shadow: 0 3.2cqh 8cqh rgba(15, 23, 42, 0.14), 0 0 0 0.12cqh rgba(0,0,0,0.04);
+    padding: 2.4cqh 2.8cqh 2.6cqh;
+    display: flex; flex-direction: column; justify-content: space-between;
+    opacity: 0;
+    transform: scale(1.08);
+    transition:
+      width 0.72s var(--ease-snap),
+      height 0.72s var(--ease-snap),
+      transform 0.72s var(--ease-snap),
+      border-radius 0.72s var(--ease-snap),
+      opacity 0.4s var(--ease);
+    will-change: transform, width, height, opacity;
+    z-index: 4;
+  }
+  .morph-card.floating {
+    width: 58cqw; height: 31cqh;
+    opacity: 1;
+    transform: scale(1);
+  }
+  .morph-card.docked {
+    width: 52cqw; height: 26cqh;
+    opacity: 1;
+    transform: translateY(-11.5cqh) scale(1);
+  }
+  .morph-card.split-out {
+    width: 52cqw; height: 26cqh;
+    transform: translateY(-11.5cqh) scale(0.82);
+    opacity: 0;
+  }
+  .strip-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 1.55cqh; color: #1d1d1f; font-weight: 600;
+  }
+  .strip-head .left { display: inline-flex; align-items: center; gap: 0.8cqh; }
+  .strip-head .meta { font-family: var(--mono); font-size: 1.3cqh; color: #86868b; font-weight: 500; }
+  .filmstrip {
+    position: relative;
+    flex: 1;
+    margin: 1.6cqh 0 1.4cqh;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0.75cqh;
+    border-radius: 1.4cqh;
+    overflow: hidden;
+  }
+  .filmstrip img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    border-radius: 0.8cqh;
+    transform: scale(1.03);
+    transition: transform 1.4s var(--ease), filter 0.6s ease;
+  }
+  .morph-card.floating .filmstrip img,
+  .morph-card.docked .filmstrip img { transform: scale(1); }
+  .scan-bar {
+    position: absolute; top: 0; bottom: 0; left: 0%;
+    width: 0.36cqh;
+    background: linear-gradient(180deg, rgba(16, 134, 204, 0), #0a84ff, rgba(226, 95, 77, 0.9), rgba(16, 134, 204, 0));
+    box-shadow: 0 0 1.6cqh rgba(10, 132, 255, 0.85);
+    opacity: 0;
+  }
+  .morph-card.floating .scan-bar,
+  .morph-card.docked .scan-bar {
+    opacity: 1;
+    animation: scanMove 2.6s var(--ease-io) infinite;
+  }
+  @keyframes scanMove {
+    0% { left: 2%; }
+    50% { left: 97%; }
+    100% { left: 2%; }
+  }
+  .strip-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 1.25cqh; color: #86868b;
+  }
+  .strip-waves { display: flex; align-items: center; gap: 0.35cqh; height: 1.4cqh; }
+  .strip-waves i {
+    width: 0.3cqh; border-radius: 99px; background: rgba(17, 17, 20, 0.25);
+    height: 0.6cqh; display: block;
+    animation: wave 1.1s ease-in-out infinite;
+  }
+  .strip-waves i:nth-child(2) { animation-delay: 0.15s; height: 1.2cqh; }
+  .strip-waves i:nth-child(3) { animation-delay: 0.3s; height: 0.8cqh; }
+  .strip-waves i:nth-child(4) { animation-delay: 0.45s; height: 1.35cqh; }
+  .strip-waves i:nth-child(5) { animation-delay: 0.6s; height: 0.7cqh; }
+  @keyframes wave { 0%,100% { transform: scaleY(0.55); } 50% { transform: scaleY(1.1); } }
+
+  .dot-red { width: 0.72cqh; height: 0.72cqh; border-radius: 50%; background: #e04f3e; display: inline-block; }
+
+  /* Floating Prompt Capsule growing beneath the card */
+  .prompt-wrap {
+    position: absolute;
+    transform: translateY(21cqh) scale(0.92);
+    opacity: 0;
+    transition: transform 0.65s var(--ease-snap), opacity 0.45s var(--ease);
+    z-index: 6;
+  }
+  .prompt-wrap.on { transform: translateY(19.5cqh) scale(1); opacity: 1; }
+  .prompt-wrap.out { transform: translateY(25cqh) scale(0.92); opacity: 0; }
+  .prompt-pill {
+    position: relative;
+    width: 56cqw;
+    padding: 1.2cqh 1.25cqh 1.2cqh 2.6cqh;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 2.4cqh 6.5cqh rgba(15, 23, 42, 0.10), 0 0 0 0.18cqh rgba(18, 128, 196, 0.22);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 2cqh;
+  }
+  .prompt-text {
+    font-size: 2.4cqh; font-weight: 500; color: #111114;
+    letter-spacing: -0.015em; display: flex; align-items: center; white-space: nowrap;
+  }
+  .prompt-ph { color: #9a9aa4; font-weight: 400; }
+  .caret {
+    display: inline-block; width: 0.24cqh; height: 2.5cqh; margin-left: 0.35cqh;
+    border-radius: 2px; background: #0a84ff;
+    animation: blink 0.8s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .prompt-btn {
+    padding: 1.35cqh 2.9cqh; border-radius: 99px;
+    background: #111114; color: #fff;
+    font-size: 1.95cqh; font-weight: 600;
+    transition: transform 0.16s var(--ease), background 0.22s ease, box-shadow 0.3s ease;
+    white-space: nowrap;
+  }
+  .prompt-btn.press {
+    transform: scale(0.94);
+    background: #0b63c5;
+    box-shadow: 0 0 0 1.4cqh rgba(11, 99, 197, 0.16);
+  }
+
+  /* Three Cards fanning out from center */
+  .fan-wrap {
+    position: absolute;
+    width: 78cqw;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2.1cqh;
+    z-index: 5;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s var(--ease);
+  }
+  .fan-wrap.on { opacity: 1; }
+  .fan-head {
+    position: absolute; top: -6.8cqh; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 1.85cqh; font-weight: 600; color: #1d1d1f;
+  }
+  .fan-head span { font-family: var(--mono); font-size: 1.35cqh; color: #86868b; font-weight: 500; }
+
+  .fcard {
+    padding: 2.0cqh 1.85cqh 1.9cqh;
+    border-radius: 2.2cqh;
+    background: rgba(255, 255, 255, 0.94);
+    border: 0.14cqh solid rgba(0, 0, 0, 0.07);
+    box-shadow: 0 1.4cqh 3.8cqh rgba(15, 23, 42, 0.07);
+    display: flex; flex-direction: column; gap: 1.15cqh;
+    transform: translateX(0) scale(0.76);
+    opacity: 0;
+    transition:
+      transform 0.72s var(--ease-snap),
+      opacity 0.55s var(--ease),
+      filter 0.45s var(--ease),
+      border-color 0.4s ease,
+      box-shadow 0.45s ease;
+    will-change: transform, opacity, filter;
+  }
+  .fcard.l { transform: translateX(18cqw) scale(0.84); }
+  .fcard.r { transform: translateX(-18cqw) scale(0.84); }
+  .fcard.in { transform: translateX(0) scale(1); opacity: 1; }
+  .fcard.blur { opacity: 0.34; filter: blur(0.26cqh); transform: scale(0.95); }
+  .fcard.focus {
+    transform: translateY(-1.4cqh) scale(1.05);
+    border-color: rgba(16, 134, 204, 0.58);
+    box-shadow:
+      0 3.2cqh 7.5cqh rgba(16, 134, 204, 0.18),
+      0 0 0 0.38cqh rgba(16, 134, 204, 0.12);
+    z-index: 3;
+  }
+  .fcard.tap { transform: translateY(-1.0cqh) scale(1.01); }
+  .fcard.explode {
+    transition: transform 0.62s var(--ease-io), opacity 0.42s var(--ease-io);
+    transform: scale(3.6);
+    opacity: 0;
+  }
+  .fthumb {
+    width: 100%; aspect-ratio: 16 / 10; border-radius: 1.3cqh; overflow: hidden;
+    position: relative;
+  }
+  .fthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fthumb.crop-corner img { transform: scale(1.10); object-position: center 52%; }
+  .fthumb.t-a {
+    background: linear-gradient(135deg, #161d28 0%, #374f6b 55%, #e2a283 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.9); font-size: 2.3cqh; font-weight: 700; letter-spacing: 0.1em;
+  }
+  .fthumb.t-b {
+    background: linear-gradient(160deg, #eff0f3 0%, #cdd3dc 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fthumb.t-b::before {
+    content: ""; width: 17%; height: 56%; border-radius: 42%;
+    background: rgba(196, 56, 50, 0.78); transform: translate(-1.4cqh, -0.4cqh);
+  }
+  .fthumb.t-b::after {
+    content: ""; width: 42%; height: 15%; border-radius: 50%;
+    background: rgba(17, 17, 20, 0.24); filter: blur(0.4cqh); transform: translateY(2.2cqh);
+  }
+  .ftag {
+    align-self: flex-start; padding: 0.36cqh 0.95cqh; border-radius: 99px;
+    font-size: 1.25cqh; font-weight: 600; background: #f2f2f7; color: #515154;
+  }
+  .fcard.focus .ftag { background: rgba(16, 134, 204, 0.12); color: #0a6ea8; }
+  .fcard h4 { font-size: 2.05cqh; font-weight: 650; letter-spacing: -0.02em; color: #111114; }
+  .fcard p { font-size: 1.38cqh; line-height: 1.45; color: #6e6e73; }
+  .ffoot {
+    margin-top: auto; padding-top: 0.6cqh;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 1.3cqh; font-weight: 600; color: #48484a;
+  }
+  .fpill {
+    padding: 0.58cqh 1.35cqh; border-radius: 99px; background: #f2f2f7; color: #48484a;
+  }
+  .fcard.focus .fpill { background: #111114; color: #fff; }
+
+  /* ───── ACT 3: Full-Bleed Mosaic → Real Sea Climax (11.25 - 22.8s) ───── */
+  #act3 {
+    position: absolute; inset: 0; z-index: 15;
+    background: #000;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.42s var(--ease);
+  }
+  #act3.on { opacity: 1; }
+  #act3 video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.72s var(--ease), filter 0.68s var(--ease);
+    will-change: transform, filter;
+  }
+  #act3 video.drop-hit { transform: scale(1.035); transition: transform 0.32s var(--ease-snap); }
+  #act3 video.bloom-out { transform: scale(1.07); filter: brightness(1.48) blur(8px); }
+  .act3-caption {
+    position: absolute; left: 3.4cqh; bottom: 9.6cqh;
+    display: inline-flex; align-items: center; gap: 0.85cqh;
+    padding: 0.8cqh 1.7cqh; border-radius: 99px;
+    background: rgba(10, 10, 12, 0.48);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 0.1cqh solid rgba(255, 255, 255, 0.18);
+    font-size: 1.6cqh; font-weight: 500; color: rgba(255, 255, 255, 0.95);
+    opacity: 0; transform: translateY(1cqh);
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+  .act3-caption.show { opacity: 1; transform: translateY(0); }
+
+  /* ───── ACT 4: Apple / OpenAI Minimal White Finale (22.8 - 26.0s) ───── */
+  #act4 {
+    position: absolute; inset: 0; z-index: 25;
+    background: #ffffff; color: #111114;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2.1cqh;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.72s var(--ease);
+  }
+  #act4.on { opacity: 1; pointer-events: auto; }
+  .kinetic-logo {
+    width: 11.8cqh; height: 11.8cqh; overflow: visible;
+    filter: drop-shadow(0 1.4cqh 2.6cqh rgba(15, 23, 42, 0.14));
+  }
+  .kinetic-logo .af { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  #act4.on .kinetic-logo .af-l { animation: kFoldL 0.68s var(--ease-snap) 0.04s forwards; }
+  #act4.on .kinetic-logo .af-b { animation: kFoldB 0.62s var(--ease-snap) 0.12s forwards; }
+  #act4.on .kinetic-logo .af-r { animation: kFoldR 0.68s var(--ease-snap) 0.09s forwards; }
+  #act4.on .kinetic-logo .af-c { animation: kFoldC 0.68s var(--ease-snap) 0.18s forwards; }
+  #act4.on .kinetic-logo .af-f { animation: kFoldF 0.64s var(--ease-snap) 0.24s forwards; }
+  .kinetic-logo .af-seam, .kinetic-logo .af-seam-glow {
+    opacity: 0; stroke-dasharray: 160; stroke-dashoffset: 160;
+  }
+  .kinetic-logo .af-seam-glow { filter: blur(3.5px); }
+  .kinetic-logo .af-glint { opacity: 0; stroke-dasharray: 34 150; stroke-dashoffset: 160; }
+  #act4.on .kinetic-logo .af-seam,
+  #act4.on .kinetic-logo .af-seam-glow { animation: seamTrace 0.88s var(--ease) 0.30s forwards; }
+  #act4.on .kinetic-logo .af-glint { animation: seamSweep 2.6s var(--ease) 1.25s infinite; }
+  .cover-logo {
+    width: 9.2cqh; height: 9.2cqh; overflow: visible;
+    filter: drop-shadow(0 1.2cqh 3cqh rgba(56, 189, 248, 0.28));
+  }
+  .brand-word {
+    font-size: 6.8cqh; font-weight: 700; letter-spacing: -0.045em; color: #111114;
+    opacity: 0; transform: translateY(1.8cqh);
+    transition: opacity 0.7s var(--ease) 0.12s, transform 0.85s var(--ease-snap) 0.12s;
+  }
+  #act4.on .brand-word { opacity: 1; transform: translateY(0); }
+  .end-sub {
+    font-size: 2.4cqh; color: #515154; font-weight: 500; letter-spacing: 0.08em;
+    opacity: 0; transform: translateY(1.2cqh);
+    transition: opacity 0.7s var(--ease) 0.28s, transform 0.85s var(--ease-snap) 0.28s;
+  }
+  #act4.on .end-sub { opacity: 1; transform: translateY(0); }
+  .url-pill {
+    margin-top: 0.8cqh; padding: 1.0cqh 2.4cqh; border-radius: 99px;
+    border: 0.14cqh solid rgba(0,0,0,0.12); background: #f5f5f7;
+    font-family: var(--mono); font-size: 1.6cqh; color: #1d1d1f; text-decoration: none;
+    opacity: 0; transform: translateY(1cqh);
+    transition: opacity 0.7s var(--ease) 0.42s, transform 0.85s var(--ease-snap) 0.42s;
+  }
+  #act4.on .url-pill { opacity: 1; transform: translateY(0); }
+  .end-foot {
+    position: absolute; bottom: 9.6cqh;
+    font-family: var(--mono); font-size: 1.3cqh; color: #8e8e93; letter-spacing: 0.12em;
+    opacity: 0; transition: opacity 0.6s ease 0.55s;
+  }
+  #act4.on .end-foot { opacity: 1; }
+
+  /* Virtual Cursor */
+  .cursor {
+    position: absolute; left: 0; top: 0; width: 3.1cqh; height: 3.1cqh;
+    pointer-events: none; z-index: 40; opacity: 0;
+    transform: translate(-10cqw, -10cqh);
+    transition: transform 0.65s var(--ease-snap), opacity 0.25s ease;
+    filter: drop-shadow(0 0.5cqh 1.1cqh rgba(0,0,0,0.28));
+  }
+  .cursor.show { opacity: 1; }
+
+  /* Cover */
+  .cover {
+    position: absolute; inset: 0; z-index: 60;
+    background: radial-gradient(circle at 50% 45%, rgba(16, 18, 24, 0.70), rgba(5, 5, 7, 0.94)),
+                url("./media/poster_mosaic.jpg") center / cover no-repeat;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2.3cqh;
+    transition: opacity 0.45s var(--ease);
+  }
+  .cover.hide { opacity: 0; pointer-events: none; }
+  .cover h1 { font-size: 6.0cqh; font-weight: 700; letter-spacing: -0.04em; color: #fff; }
+  .cover p { font-size: 1.95cqh; color: rgba(255,255,255,0.75); letter-spacing: 0.02em; }
+  .play-cta {
+    margin-top: 1.0cqh; padding: 1.55cqh 3.4cqh; border-radius: 99px; border: none;
+    background: #fff; color: #111114; font-family: var(--font);
+    font-size: 2.05cqh; font-weight: 600; cursor: pointer;
+    box-shadow: 0 2cqh 6cqh rgba(0,0,0,0.45);
+    transition: transform 0.18s var(--ease);
+  }
+  .play-cta:hover { transform: scale(1.05); }
+
+  /* Auto-hiding HUD */
+  .hud {
+    position: absolute; left: 2.8cqh; right: 2.8cqh; bottom: 2.0cqh; z-index: 50;
+    display: flex; align-items: center; gap: 1.5cqh;
+    padding: 0.85cqh 1.55cqh; border-radius: 99px;
+    background: rgba(12, 12, 16, 0.62);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 0.1cqh solid rgba(255,255,255,0.14);
+    color: #fff; font-size: 1.45cqh;
+    transition: opacity 0.3s ease;
+  }
+  .hud.idle { opacity: 0; pointer-events: none; }
+  .hud button {
+    border: none; background: transparent; color: #fff;
+    font-family: var(--font); font-size: 1.45cqh; font-weight: 500;
+    cursor: pointer; padding: 0.25cqh 0.6cqh; opacity: 0.88; white-space: nowrap;
+  }
+  .hud button:hover { opacity: 1; }
+  .track { position: relative; flex: 1; height: 0.42cqh; border-radius: 99px; background: rgba(255,255,255,0.22); cursor: pointer; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 99px; background: #fff; }
+  .ticks { position: absolute; inset: 0; pointer-events: none; }
+  .ticks i { position: absolute; top: -0.25cqh; width: 0.18cqh; height: 0.92cqh; background: rgba(255,255,255,0.45); border-radius: 1px; }
+  .clock { font-family: var(--mono); font-size: 1.32cqh; opacity: 0.82; min-width: 8.6cqh; text-align: right; }
+  .hud-ch { display: flex; gap: 0.4cqh; }
+  .hud-ch button { font-family: var(--mono); font-size: 1.2cqh; padding: 0.3cqh 0.65cqh; border-radius: 99px; opacity: 0.6; }
+  .hud-ch button.cur { background: rgba(255,255,255,0.22); opacity: 1; }
+  .hud-lang {
+    display: inline-flex; align-items: center; text-decoration: none; color: #fff;
+    padding: 0.35cqh 0.9cqh; border-radius: 99px;
+    border: 0.1cqh solid rgba(255,255,255,0.24);
+    background: rgba(255,255,255,0.10);
+    font-family: var(--mono); font-size: 1.2cqh; font-weight: 500; white-space: nowrap;
+  }
+  .hud-lang:hover { background: rgba(255,255,255,0.22); }
+  .cover-lang {
+    position: absolute; top: 3.2cqh; right: 3.6cqh;
+    padding: 0.7cqh 1.6cqh; border-radius: 99px;
+    border: 0.12cqh solid rgba(255,255,255,0.24);
+    background: rgba(12,12,16,0.45); backdrop-filter: blur(12px);
+    color: rgba(255,255,255,0.92); text-decoration: none;
+    font-size: 1.45cqh; font-weight: 550;
+  }
+  .cover-lang:hover { background: rgba(255,255,255,0.18); }
+  @container (max-width: 560px) {
+    .hud-ch { display: none; }
+    .hud { gap: 1.0cqh; padding: 0.7cqh 1.2cqh; }
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- ACT 1: Concept Opener (0.00 - 4.92s) -->
+  <div id="act1">
+    <div class="k-slide k-black" id="k1"><div class="k-word">给还没拍的镜头，</div></div>
+    <div class="k-slide k-flash" id="k2"><video id="vidFlashSea" src="./media/flash_sea.mp4" poster="./media/poster_sea.jpg" muted playsinline preload="auto"></video><span class="flash-tag">REAL FOOTAGE</span></div>
+    <div class="k-slide k-white" id="k3"><div class="k-word">先做一段预告片。</div></div>
+    <div class="k-slide k-flash" id="k4"><video id="vidFlashWall" src="./media/flash_wall.mp4" poster="./media/poster_wall.jpg" muted playsinline preload="auto"></video><span class="flash-tag">CASA BATLLÓ</span></div>
+    <div class="k-slide k-flash" id="k5"><img src="./media/poster_mosaic.jpg" alt=""></div>
+    <div class="k-slide k-black" id="k6"><div class="k-word brand"><svg class="k-logo" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="kDL" x1="14" y1="16" x2="68" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#D5DFEC"/></linearGradient>
+        <linearGradient id="kDB" x1="34" y1="16" x2="68" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8A96AB"/><stop offset="100%" stop-color="#434D62"/></linearGradient>
+        <linearGradient id="kDR" x1="68" y1="16" x2="90" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F6F8FC"/><stop offset="100%" stop-color="#B8C4D8"/></linearGradient>
+        <linearGradient id="kDC" x1="34" y1="102" x2="90" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#DCE4F0"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
+        <linearGradient id="kDF" x1="73" y1="64" x2="106" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#9CA7BC"/><stop offset="100%" stop-color="#F4F7FC"/></linearGradient>
+        <linearGradient id="kDS" x1="34" y1="102" x2="90" y2="43" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0A84FF"/><stop offset="55%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#BAE6FD"/></linearGradient>
+      </defs>
+      <polygon class="af af-l" points="50,16 68,16 34,102 14,102" fill="url(#kDL)"/>
+      <polygon class="af af-b" points="68,16 55,43 55,73 34,102" fill="url(#kDB)"/>
+      <polygon class="af af-r" points="68,16 70,16 90.1,64 77,58 55,43" fill="url(#kDR)"/>
+      <polygon class="af af-c" points="34,102 55,73 77,58 90.1,64" fill="url(#kDC)"/>
+      <polygon class="af af-f" points="90.1,64 106,102 84,102 73,75.6" fill="url(#kDF)"/>
+      <path class="af-seam-glow" d="M55 43 L55 73 L34 102 L90.1 64" stroke="#38BDF8" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="af-seam" d="M55 43 L55 73 L34 102 L90.1 64" stroke="url(#kDS)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg><span>Aftertrip</span></div></div>
+  </div>
+
+  <!-- ACT 2: Manus One-Shot Continuous UI Space (3.75 - 11.25s) -->
+  <div id="act2">
+    <div class="ui-aura" id="aura"></div>
+    <div class="step-label" id="stepLabel"><b id="stepNum">1</b><span id="stepText">放进已拍的视频</span></div>
+
+    <!-- Filmstrip timeline card: implies raw clip without spoiling/repeating the full run! -->
+    <div class="morph-card" id="morphCard">
+      <div class="strip-head">
+        <span class="left"><span class="dot-red"></span>已导入原片</span>
+        <span class="meta">00:09.4 · 1080p · 30fps</span>
+      </div>
+      <div class="filmstrip">
+        <img src="./media/strip_1.jpg" alt="">
+        <img src="./media/strip_2.jpg" alt="">
+        <img src="./media/strip_3.jpg" alt="">
+        <img src="./media/strip_4.jpg" alt="">
+        <div class="scan-bar"></div>
+      </div>
+      <div class="strip-foot">
+        <span class="strip-waves"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>AI 正在识别动作与光线…</span>
+      </div>
+    </div>
+
+    <!-- Prompt pill emerging below docked card -->
+    <div class="prompt-wrap" id="promptWrap">
+      <div class="prompt-pill">
+        <div class="prompt-text" id="promptText"><span class="prompt-ph">写下你的下一站…</span></div>
+        <div class="prompt-btn" id="promptBtn">生成脚本</div>
+      </div>
+    </div>
+
+    <!-- Three real script cards fanning out -->
+    <div class="fan-wrap" id="fanWrap">
+      <div class="fan-head">选一个方向<span>3 scripts</span></div>
+      <div class="fcard l" id="fc1">
+        <div class="fthumb"><img src="./media/card_sagrada.jpg" alt="倒数之后，圣家堂"></div>
+        <span class="ftag">补拍圣家堂</span>
+        <h4>倒数之后，圣家堂</h4>
+        <p>片头数一二三切进旅行，片尾再接回奔跑的瞬间。</p>
+        <div class="ffoot"><span>01</span><span class="fpill">预览</span></div>
+      </div>
+      <div class="fcard" id="fc2">
+        <div class="fthumb crop-corner"><img src="./media/poster_mosaic.jpg" alt="高迪的墙里藏着一片海"></div>
+        <span class="ftag">拍 4 秒外墙</span>
+        <h4>高迪的墙里藏着一片海</h4>
+        <p>从巴特罗之家的蓝色圆饰看进去，碎瓷打开就是你拍过的海。</p>
+        <div class="ffoot"><span>02</span><span class="fpill">生成预演</span></div>
+      </div>
+      <div class="fcard r" id="fc3">
+        <div class="fthumb"><img src="./media/card_shadow.jpg" alt="慢半拍的影子"></div>
+        <span class="ftag">不用补拍</span>
+        <h4>慢半拍的影子</h4>
+        <p>人已经放下双手，地上的长影子还在多抱一会儿海。</p>
+        <div class="ffoot"><span>03</span><span class="fpill">预览</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACT 3: Real-Music Drop Climax (10.69 - 21.33s, DROP at 14.25s!) -->
+  <div id="act3">
+    <video id="vidFull" src="./media/clip_climax_drop.mp4" poster="./media/poster_wall.jpg" muted playsinline preload="auto"></video>
+    <div class="act3-caption" id="act3Cap"><span class="dot-red"></span>前半段是 AI 预演 · 提示到巴特罗之家拍 4 秒外墙</div>
+  </div>
+
+  <!-- ACT 4: Minimalist Apple Finale (22.8 - 26.0s) -->
+  <div id="act4">
+    <svg class="kinetic-logo" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="fLL" x1="14" y1="16" x2="68" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#111114"/><stop offset="100%" stop-color="#222630"/></linearGradient>
+        <linearGradient id="fLB" x1="34" y1="16" x2="68" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#535B6E"/><stop offset="100%" stop-color="#2B303C"/></linearGradient>
+        <linearGradient id="fLR" x1="68" y1="16" x2="90" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#16181D"/><stop offset="100%" stop-color="#363C4B"/></linearGradient>
+        <linearGradient id="fLC" x1="34" y1="102" x2="90" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#232834"/><stop offset="100%" stop-color="#0E0F12"/></linearGradient>
+        <linearGradient id="fLF" x1="73" y1="64" x2="106" y2="102" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3E4556"/><stop offset="100%" stop-color="#111114"/></linearGradient>
+        <linearGradient id="fLS" x1="34" y1="102" x2="90" y2="43" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0A84FF"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
+      </defs>
+      <polygon class="af af-l" points="50,16 68,16 34,102 14,102" fill="url(#fLL)"/>
+      <polygon class="af af-b" points="68,16 55,43 55,73 34,102" fill="url(#fLB)"/>
+      <polygon class="af af-r" points="68,16 70,16 90.1,64 77,58 55,43" fill="url(#fLR)"/>
+      <polygon class="af af-c" points="34,102 55,73 77,58 90.1,64" fill="url(#fLC)"/>
+      <polygon class="af af-f" points="90.1,64 106,102 84,102 73,75.6" fill="url(#fLF)"/>
+      <path class="af-seam-glow" d="M55 43 L55 73 L34 102 L90.1 64" stroke="#0A84FF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="af-seam" d="M55 43 L55 73 L34 102 L90.1 64" stroke="url(#fLS)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="af-glint" d="M55 43 L55 73 L34 102 L90.1 64" stroke="#BAE6FD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-word">Aftertrip</div>
+    <div class="end-sub">镜头未拍，剪辑先行。</div>
+    <a class="url-pill" href="https://github.com/jocelynjia0201/Aftertrip" target="_blank" rel="noreferrer">github.com/jocelynjia0201/Aftertrip</a>
+    <div class="end-foot">EARLY PROTOTYPE · MACOS · OPEN SOURCE</div>
+  </div>
+
+  <!-- Cursor -->
+  <svg class="cursor" id="cursor" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <path d="M4.5 3L22 14.5L13.5 16L10.5 24L4.5 3Z" fill="#111114" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+  </svg>
+
+  <!-- Cover -->
+  <div class="cover" id="cover">
+    <a class="cover-lang" href="./index.html">English Version →</a>
+    <svg class="cover-logo" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <polygon points="50,16 68,16 34,102 14,102" fill="url(#kDL)"/>
+      <polygon points="68,16 55,43 55,73 34,102" fill="url(#kDB)"/>
+      <polygon points="68,16 70,16 90.1,64 77,58 55,43" fill="url(#kDR)"/>
+      <polygon points="34,102 55,73 77,58 90.1,64" fill="url(#kDC)"/>
+      <polygon points="90.1,64 106,102 84,102 73,75.6" fill="url(#kDF)"/>
+      <path d="M55 43 L55 73 L34 102 L90.1 64" stroke="url(#kDS)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>Aftertrip</h1>
+    <p>镜头未拍，剪辑先行。 · 21 秒宣传片</p>
+    <button class="play-cta" id="startBtn">▶ 播放预览</button>
+  </div>
+
+  <!-- Auto-hiding HUD -->
+  <div class="hud" id="hud">
+    <button id="toggleBtn" aria-label="Play or pause">⏸</button>
+    <button id="replayBtn" aria-label="Replay">↺</button>
+    <div class="track" id="track">
+      <div class="fill" id="fill"></div>
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <div class="hud-ch" id="chapters"></div>
+    <span class="clock" id="clock">00:00 / 00:21</span>
+    <a class="hud-lang" href="./index.html" title="Switch to English version">EN</a>
+    <button id="muteBtn" aria-label="Toggle mute">🔊</button>
+  </div>
+
+  <audio id="bgm" src="./media/atlas_cut.m4a" preload="auto"></audio>
+</div>
+
+<script>
+(() => {
+  const TOTAL = 21.0;
+  const TRACKS = [
+    {
+      name: 'AtlasAudio',
+      src: './media/atlas_cut.m4a',
+      act1: [[0.00, 1.40], [1.40, 1.83], [1.83, 2.90], [2.90, 3.90], [3.90, 4.40], [4.40, 4.92]],
+      focusAt: 9.10,
+    },
+  ];
+  const trackIdx = 0;
+
+  const CHAPTERS = [
+    { t: 0.00,  label: '开场' },
+    { t: 4.92,  label: '识片' },
+    { t: 6.20,  label: '行程' },
+    { t: 8.20,  label: '选卡' },
+    { t: 10.69, label: '预演' },
+    { t: 14.25, label: 'DROP' },
+    { t: 17.67, label: '收尾' },
+  ];
+  const TYPE_TEXT = '10 月 6 日 · 巴特罗之家';
+
+  const stage = document.getElementById('stage');
+  const cover = document.getElementById('cover');
+  const startBtn = document.getElementById('startBtn');
+  const hud = document.getElementById('hud');
+  const toggleBtn = document.getElementById('toggleBtn');
+  const replayBtn = document.getElementById('replayBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const track = document.getElementById('track');
+  const fill = document.getElementById('fill');
+  const ticks = document.getElementById('ticks');
+  const chapters = document.getElementById('chapters');
+  const clock = document.getElementById('clock');
+  const cursor = document.getElementById('cursor');
+
+  const bgm = document.getElementById('bgm');
+  const vidFlashSea = document.getElementById('vidFlashSea');
+  const vidFlashWall = document.getElementById('vidFlashWall');
+  const vidFull = document.getElementById('vidFull');
+
+  const kIds = ['k1','k2','k3','k4','k5','k6'].map(id => document.getElementById(id));
+  const stepLabel = document.getElementById('stepLabel');
+  const stepNum = document.getElementById('stepNum');
+  const stepText = document.getElementById('stepText');
+  const act2 = document.getElementById('act2');
+  const act3 = document.getElementById('act3');
+  const act4 = document.getElementById('act4');
+  const aura = document.getElementById('aura');
+  const morphCard = document.getElementById('morphCard');
+  const promptWrap = document.getElementById('promptWrap');
+  const promptText = document.getElementById('promptText');
+  const promptBtn = document.getElementById('promptBtn');
+  const fanWrap = document.getElementById('fanWrap');
+  const fc1 = document.getElementById('fc1');
+  const fc2 = document.getElementById('fc2');
+  const fc3 = document.getElementById('fc3');
+  const act3Cap = document.getElementById('act3Cap');
+
+  CHAPTERS.forEach((c, idx) => {
+    const b = document.createElement('button');
+    b.textContent = c.label;
+    b.onclick = () => seek(c.t);
+    chapters.appendChild(b);
+    if (idx > 0) {
+      const i = document.createElement('i');
+      i.style.left = (c.t / TOTAL * 100) + '%';
+      ticks.appendChild(i);
+    }
+  });
+  const chBtns = [...chapters.querySelectorAll('button')];
+
+  let muted = false, playing = false, elapsed = 0, lastTs = null, idleTimer = null;
+
+  function showHud() {
+    hud.classList.remove('idle');
+    clearTimeout(idleTimer);
+    if (playing) idleTimer = setTimeout(() => hud.classList.add('idle'), 1700);
+  }
+  stage.addEventListener('mousemove', showHud);
+  stage.addEventListener('touchstart', showHud, { passive: true });
+  stage.addEventListener('click', (e) => {
+    if (e.target.closest('.hud') || e.target.closest('.cover') || e.target.closest('a')) return;
+    if (!cover.classList.contains('hide')) return;
+    toggle();
+  });
+
+  function fmt(sec) {
+    return '00:' + String(Math.max(0, Math.floor(sec))).padStart(2, '0');
+  }
+  function moveCursor(x, y, on) {
+    cursor.classList.toggle('show', on);
+    cursor.style.transform = `translate(${x}cqw, ${y}cqh)`;
+  }
+
+  function syncVid(vid, on, targetTime, tol = 0.25) {
+    if (on) {
+      if (Math.abs(vid.currentTime - targetTime) > tol) vid.currentTime = Math.max(0, targetTime);
+      if (playing && vid.paused) vid.play().catch(() => {});
+      if (!playing && !vid.paused) vid.pause();
+    } else if (!vid.paused) {
+      vid.pause();
+    }
+  }
+
+  function updateUI(t) {
+    let ch = 0;
+    for (let i = 0; i < CHAPTERS.length; i++) if (t >= CHAPTERS[i].t) ch = i;
+    chBtns.forEach((b, i) => b.classList.toggle('cur', i === ch));
+
+    const tr = TRACKS[trackIdx];
+    stage.classList.toggle('light', t >= 4.92 && t < 10.69);
+    stage.classList.toggle('white', t >= 17.60);
+
+    // ACT 1: Locked 1:1 to currently selected real track's beats!
+    const act1Ranges = tr.act1;
+    kIds.forEach((el, i) => {
+      el.classList.toggle('on', t >= act1Ranges[i][0] && t < act1Ranges[i][1]);
+    });
+    syncVid(vidFlashSea, t >= act1Ranges[1][0] - 0.12 && t < act1Ranges[1][1] + 0.03, Math.max(0, t - act1Ranges[1][0]));
+    syncVid(vidFlashWall, t >= act1Ranges[3][0] - 0.12 && t < act1Ranges[3][1] + 0.03, Math.max(0, t - act1Ranges[3][0]));
+
+    // ACT 2: Plain functional 1-2-3 steps (4.92 - 10.69s)
+    const inAct2 = t >= 4.92 && t < 10.69;
+    act2.classList.toggle('on', inAct2);
+    aura.classList.toggle('on', t >= 5.0 && t < 10.69);
+
+    stepLabel.classList.toggle('on', inAct2 && t < 10.42);
+    if (inAct2) {
+      if (t < 6.20) {
+        stepNum.textContent = '1';
+        stepText.textContent = '放进已拍的视频';
+      } else if (t < 8.20) {
+        stepNum.textContent = '2';
+        stepText.textContent = '写下你的下一站';
+      } else {
+        stepNum.textContent = '3';
+        stepText.textContent = '挑一个想法，先做预演';
+      }
+      morphCard.classList.toggle('floating', t >= 4.95 && t < 6.20);
+      morphCard.classList.toggle('docked', t >= 6.20 && t < 8.15);
+      morphCard.classList.toggle('split-out', t >= 8.15);
+
+      const pOn = t >= 6.22 && t < 8.12;
+      promptWrap.classList.toggle('on', pOn);
+      promptWrap.classList.toggle('out', t >= 8.12);
+      if (t < 6.40) {
+        promptText.innerHTML = '<span class="prompt-ph">写下你的下一站…</span>';
+      } else {
+        const prog = Math.min(1, (t - 6.40) / 1.05);
+        promptText.innerHTML = `<span>${TYPE_TEXT.slice(0, Math.floor(prog * TYPE_TEXT.length))}</span><span class="caret"></span>`;
+      }
+      promptBtn.classList.toggle('press', t >= 7.81 && t < 8.08);
+
+      fanWrap.classList.toggle('on', t >= 8.18);
+      fc1.classList.toggle('in', t >= 8.28);
+      fc2.classList.toggle('in', t >= 8.20);
+      fc3.classList.toggle('in', t >= 8.34);
+
+      const focused = t >= tr.focusAt;
+      fc2.classList.toggle('focus', focused);
+      fc1.classList.toggle('blur', focused);
+      fc3.classList.toggle('blur', focused);
+      fc2.classList.toggle('tap', t >= 10.22 && t < 10.45);
+      fc2.classList.toggle('explode', t >= 10.35);
+
+      if (t >= 7.35 && t < 8.10) moveCursor(74.2, 71.2, true);
+      else if (t >= 8.95 && t < 9.85) moveCursor(56.5, 55.0, true);
+      else if (t >= 9.85 && t < 10.45) moveCursor(58.5, 70.0, true);
+      else moveCursor(80, 95, false);
+    } else {
+      if (t < 4.92) {
+        morphCard.classList.remove('floating', 'docked', 'split-out');
+        promptWrap.classList.remove('on', 'out');
+        fanWrap.classList.remove('on');
+        [fc1, fc2, fc3].forEach(el => el.classList.remove('in', 'blur', 'focus', 'tap', 'explode'));
+      }
+      moveCursor(80, 95, false);
+    }
+
+    // ACT 3: Real-music drop climax (10.69 - 21.33s, DROP at 14.250s!)
+    const inAct3 = t >= 10.69 && t < 18.45;
+    act3.classList.toggle('on', inAct3);
+    if (inAct3) {
+      const local = t - 10.69;
+      vidFull.muted = true;
+      syncVid(vidFull, local < 7.76, local, 0.55);
+      vidFull.classList.toggle('drop-hit', t >= 14.25 && t < 14.48);
+      vidFull.classList.toggle('bloom-out', t >= 17.20);
+      act3Cap.classList.toggle('show', local >= 0.25 && local < 3.45);
+    } else {
+      vidFull.pause();
+      vidFull.classList.remove('drop-hit', 'bloom-out');
+      act3Cap.classList.remove('show');
+    }
+
+    act4.classList.toggle('on', t >= 17.60);
+
+    fill.style.width = Math.min(100, (t / TOTAL) * 100) + '%';
+    clock.textContent = `${fmt(t)} / ${fmt(TOTAL)}`;
+  }
+
+  function syncBgm(t) {
+    bgm.muted = muted;
+    if (Math.abs(bgm.currentTime - t) > 0.22 && t < TOTAL) bgm.currentTime = Math.max(0, t);
+  }
+
+  function tick(ts) {
+    if (!playing) { lastTs = null; return; }
+    if (lastTs == null) lastTs = ts;
+    const dt = Math.min(0.08, (ts - lastTs) / 1000);
+    lastTs = ts;
+    // Use audio hardware clock as master clock so every cut lands on the exact beat!
+    if (!bgm.paused && !bgm.ended && Number.isFinite(bgm.currentTime)) {
+      elapsed = bgm.currentTime;
+    } else {
+      elapsed += dt;
+    }
+    if (elapsed >= TOTAL || bgm.ended) {
+      elapsed = TOTAL;
+      updateUI(elapsed);
+      playing = false;
+      toggleBtn.textContent = '▶';
+      bgm.pause(); vidFlashSea.pause(); vidFlashWall.pause(); vidFull.pause();
+      showHud();
+      return;
+    }
+    updateUI(elapsed);
+    requestAnimationFrame(tick);
+  }
+
+  function play() {
+    if (elapsed >= TOTAL) reset(0);
+    playing = true; toggleBtn.textContent = '⏸'; lastTs = null;
+    bgm.muted = muted; bgm.currentTime = Math.max(0, elapsed); bgm.play().catch(() => {});
+    updateUI(elapsed);
+    showHud();
+    requestAnimationFrame(tick);
+  }
+  function pause() {
+    playing = false; toggleBtn.textContent = '▶';
+    bgm.pause(); vidFlashSea.pause(); vidFlashWall.pause(); vidFull.pause();
+    showHud();
+  }
+  function toggle() { playing ? pause() : play(); }
+  function reset(t) {
+    elapsed = Math.max(0, Math.min(TOTAL, t));
+    bgm.currentTime = Math.max(0, elapsed);
+    vidFlashSea.currentTime = 0;
+    vidFlashWall.currentTime = 0;
+    vidFull.currentTime = Math.max(0, elapsed - 10.69);
+    updateUI(elapsed);
+  }
+  function seek(t) {
+    reset(t);
+    if (playing) { bgm.play().catch(() => {}); lastTs = null; }
+    showHud();
+  }
+
+  startBtn.onclick = () => { cover.classList.add('hide'); reset(0); play(); };
+  toggleBtn.onclick = toggle;
+  replayBtn.onclick = () => { cover.classList.add('hide'); reset(0); play(); };
+  muteBtn.onclick = () => {
+    muted = !muted; bgm.muted = muted;
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+  };
+  track.onclick = (e) => {
+    const r = track.getBoundingClientRect();
+    seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * TOTAL);
+  };
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!cover.classList.contains('hide')) { startBtn.click(); return; }
+      toggle();
+    } else if (e.key === 'r' || e.key === 'R') {
+      replayBtn.click();
+    } else if (e.key === 'ArrowRight') {
+      let cur = 0; for (let i = 0; i < CHAPTERS.length; i++) if (elapsed >= CHAPTERS[i].t) cur = i;
+      seek(CHAPTERS[Math.min(CHAPTERS.length - 1, cur + 1)].t);
+    } else if (e.key === 'ArrowLeft') {
+      let cur = 0; for (let i = 0; i < CHAPTERS.length; i++) if (elapsed >= CHAPTERS[i].t) cur = i;
+      seek(CHAPTERS[Math.max(0, cur - 1)].t);
+    }
+  });
+
+  updateUI(0);
+})();
+</script>
+</body>
+</html>
